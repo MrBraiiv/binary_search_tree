@@ -1,5 +1,4 @@
-require_relative "lib/node"
+require_relative "lib/tree"
 
-n = Node.new("S1")
-m = Node.new("S2")
-binding.irb
+tree = Tree.new([1, 7, 23, 8, 9]) # , 4, 3, 5, 7, 9, 67, 6345, 32])
+tree.pretty_print
