@@ -10,7 +10,7 @@ class Tree
 
   def build_tree
     mid = (arr.length - 1) / 2
-    self.root = node.new(arr[mid])
+    self.root = Node.new(arr[mid])
     q = [{ node: root, range: [0, arr.length - 1] }]
     until q.empty?
       node = q.first[:node]
@@ -18,12 +18,12 @@ class Tree
       mid = (start + en_d) / 2
       if start <= (mid - 1)
         left_mid = (start + mid - 1) / 2
-        node.left = node.new(arr[left_mid])
+        node.left = Node.new(arr[left_mid])
         q.push({ node: node.left, range: [start, mid - 1] })
       end
       if (mid + 1) <= en_d
         right_mid = (mid + 1 + en_d) / 2
-        node.right = node.new(arr[right_mid])
+        node.right = Node.new(arr[right_mid])
         q.push({ node: node.right, range: [mid + 1, en_d] })
       end
       q.shift
@@ -31,6 +31,16 @@ class Tree
     root
   end
 # rubocop:enable matrics/methodlength
+
+  def insert(data)
+    curr = root
+    curr = curr > data ? curr.left : curr.right until curr.leaf?
+    if curr > data
+      curr.left = Node.new(data)
+    else
+      curr.right = Node.new(data)
+    end
+  end
 
   def pretty_print(node = root, prefix = '', is_left = true)
     pretty_print(node.right, "#{prefix}#{is_left ? '│   ' : '    '}", false) if node.right

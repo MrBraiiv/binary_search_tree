@@ -9,7 +9,15 @@ class Node
     self.right = nil
   end
 
+  def leaf?
+    left.nil? && right.nil?
+  end
+
   def <=>(other)
-    data.ord <=> other.data.ord
+    if other.is_a?(Node)
+      data.ord <=> other.data.ord
+    elsif other.is_a?(Integer)
+      data.ord <=> other
+    end
   end
 end
