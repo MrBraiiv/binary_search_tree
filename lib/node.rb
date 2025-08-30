@@ -13,6 +13,11 @@ class Node
     left.nil? && right.nil?
   end
 
+  def one_child_node?
+    return true if (!left.nil? && right.nil?) || (!right.nil? && left.nil?)
+    false
+  end
+
   def <=>(other)
     if other.is_a?(Node)
       data.ord <=> other.data.ord

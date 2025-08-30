@@ -1,4 +1,5 @@
 require_relative 'node'
+require "pry-byebug"
 class Tree
   attr_accessor :root, :arr
 
@@ -6,7 +7,7 @@ class Tree
     self.arr = arr
     build_tree
   end
-# rubocop:disable Matrics/MethodLength
+  # rubocop:disable matrics/methodlength, matrics/abcSize
 
   def build_tree
     mid = (arr.length - 1) / 2
@@ -30,17 +31,47 @@ class Tree
     end
     root
   end
-# rubocop:enable matrics/methodlength
+  # rubocop:enable Matrics/MethodLength, Matrics/AbcSize
 
   def insert(data)
-    curr = root
-    curr = curr > data ? curr.left : curr.right until curr.leaf?
-    if curr > data
-      curr.left = Node.new(data)
+    node = root
+    node = node > data ? node.left : node.right until node.leaf?
+    if node > data
+      node.left = Node.new(data)
     else
-      curr.right = Node.new(data)
+      node.right = Node.new(data)
     end
   end
+  # rubocop:disable Matrics/Methodlength, Matrics/AbcSize
+
+  def delete(data, node = root, skip_root = false)
+    parent = node
+    node = node > data ? node.left : node.right if skip_root
+    until node.data == data
+      parent = node
+      node = node > data ? node.left : node.right
+      return nil if node.nil?
+
+    end
+    if node.leaf?
+      if parent.left == node
+        parent.left = nil
+      else
+        parent.right = nil
+      end
+    elsif node.one_child_node?
+      child = node.left || node.right
+      node.data  = child.data
+      node.left  = child.left
+      node.right = child.right
+    else
+      swap_node = node.right
+      swap_node = swap_node.left until swap_node.left.nil?
+      node.data = swap_node.data
+      delete(swap_node.data, node, true)
+    end
+  end
+  # rubocop:enable Matrics/Methodlength, Matrics/AbcSize
 
   def pretty_print(node = root, prefix = '', is_left = true)
     pretty_print(node.right, "#{prefix}#{is_left ? '│   ' : '    '}", false) if node.right
