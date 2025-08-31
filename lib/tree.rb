@@ -73,6 +73,41 @@ class Tree
   end
   # rubocop:enable Matrics/Methodlength, Matrics/AbcSize
 
+  def find(data)
+    node = root
+    until node.data == data
+      node = node > data ? node.left : node.right
+      return nil if node.nil?
+    end
+    node
+  end
+  # using iteration:
+
+  # def level_order
+  #   q = [root]
+  #   values = []
+  #   until q.empty?
+  #     values << q.first.data
+  #     yield q.first if block_given?
+  #     q << q.first.left unless q.first.left.nil?
+  #     q << q.first.right unless q.first.right.nil?
+  #     q.shift
+  #   end
+  #  values unless block_given?
+  # end
+
+  # using recursion:
+
+  def level_order(q = [root], values = [])
+    values << q.first.data
+    yield q.first if block_given?
+    q << q.first.left unless q.first.left.nil?
+    q << q.first.right unless q.first.right.nil?
+    q.shift
+    level_order(q, values) { |node| yield node } unless q.empty?
+    values unless block_given?
+  end
+
   def pretty_print(node = root, prefix = '', is_left = true)
     pretty_print(node.right, "#{prefix}#{is_left ? '│   ' : '    '}", false) if node.right
     puts "#{prefix}#{is_left ? '└── ' : '┌── '}#{node.data}"
