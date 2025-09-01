@@ -98,13 +98,37 @@ class Tree
 
   # using recursion:
 
-  def level_order(q = [root], values = [])
+  def level_order(q = [root], values = [], &block)
     values << q.first.data
-    yield q.first if block_given?
+    block.call(q.first.data) if block_given?
     q << q.first.left unless q.first.left.nil?
     q << q.first.right unless q.first.right.nil?
     q.shift
-    level_order(q, values) { |node| yield node } unless q.empty?
+    level_order(q, values, &block) unless q.empty?
+    values unless block_given?
+  end
+
+  def preorder(node = root, values = [], &block)
+    values << node.data
+    block.call(node.data) if block_given?
+    preorder(node.left, values, &block) unless node.left.nil?
+    preorder(node.right, values, &block) unless node.right.nil?
+    values unless block_given?
+  end
+
+  def inorder(node = root, values = [], &block)
+    inorder(node.left, values, &block) unless node.left.nil?
+    values << node.data
+    block.call(node.data) if block_given?
+    inorder(node.right, values, &block) unless node.right.nil?
+    values unless block_given?
+  end
+
+  def postorder(node = root, values = [], &block)
+    postorder(node.left, values, &block) unless node.left.nil?
+    postorder(node.right, values, &block) unless node.right.nil?
+    values << node.data
+    block.call(node.data) if block_given?
     values unless block_given?
   end
 
