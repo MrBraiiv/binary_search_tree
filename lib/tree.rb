@@ -132,6 +132,25 @@ class Tree
     values unless block_given?
   end
 
+  def height(data, node = find(data), ht = nil)
+    return ht - 1 if node.nil?
+
+    ht ||= 0
+    ht = [height(nil, node.left, ht + 1), height(nil, node.right, ht + 1)].max
+  end
+
+  def depth(data)
+    node = root
+    depth = 0
+    until node.data == data
+      node = node > data ? node.left : node.right
+      return nil if node.nil?
+
+      depth += 1
+    end
+    depth
+  end
+
   def pretty_print(node = root, prefix = '', is_left = true)
     pretty_print(node.right, "#{prefix}#{is_left ? '│   ' : '    '}", false) if node.right
     puts "#{prefix}#{is_left ? '└── ' : '┌── '}#{node.data}"
