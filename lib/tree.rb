@@ -1,15 +1,14 @@
 require_relative 'node'
 require "pry-byebug"
 class Tree
-  attr_accessor :root, :arr
+  attr_accessor :root
 
   def initialize(arr)
-    self.arr = arr
-    build_tree
+    build_tree(arr)
   end
   # rubocop:disable matrics/methodlength, matrics/abcSize
 
-  def build_tree
+  def build_tree(arr)
     mid = (arr.length - 1) / 2
     self.root = Node.new(arr[mid])
     q = [{ node: root, range: [0, arr.length - 1] }]
@@ -100,7 +99,7 @@ class Tree
 
   def level_order(q = [root], values = [], &block)
     values << q.first.data
-    block.call(q.first.data) if block_given?
+    block.call(q.first) if block_given?
     q << q.first.left unless q.first.left.nil?
     q << q.first.right unless q.first.right.nil?
     q.shift
@@ -110,7 +109,7 @@ class Tree
 
   def preorder(node = root, values = [], &block)
     values << node.data
-    block.call(node.data) if block_given?
+    block.call(node) if block_given?
     preorder(node.left, values, &block) unless node.left.nil?
     preorder(node.right, values, &block) unless node.right.nil?
     values unless block_given?
@@ -119,7 +118,7 @@ class Tree
   def inorder(node = root, values = [], &block)
     inorder(node.left, values, &block) unless node.left.nil?
     values << node.data
-    block.call(node.data) if block_given?
+    block.call(node) if block_given?
     inorder(node.right, values, &block) unless node.right.nil?
     values unless block_given?
   end
@@ -128,14 +127,14 @@ class Tree
     postorder(node.left, values, &block) unless node.left.nil?
     postorder(node.right, values, &block) unless node.right.nil?
     values << node.data
-    block.call(node.data) if block_given?
+    block.call(node) if block_given?
     values unless block_given?
   end
 
-  def height(data, node = find(data), ht = nil)
-    return ht - 1 if node.nil?
+  def height(data, node = find(data), ht = 0)
+    return ht - 1 if data.nil? && node.nil? # nil node case
+    return nil if node.nil?
 
-    ht ||= 0
     ht = [height(nil, node.left, ht + 1), height(nil, node.right, ht + 1)].max
   end
 
@@ -149,6 +148,23 @@ class Tree
       depth += 1
     end
     depth
+  end
+
+  def balanced?
+    level_order do |node|
+      next if node.leaf?
+
+      left_height = height(nil, node.left) || 0
+      right_height = height(nil, node.right) || 0
+      return false unless (-1..1).include?(left_height - right_height)
+    end
+    true
+  end
+
+  def rebalance
+    return if balanced?
+
+    build_tree(inorder)
   end
 
   def pretty_print(node = root, prefix = '', is_left = true)

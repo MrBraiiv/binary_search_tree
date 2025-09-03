@@ -1,5 +1,13 @@
 require_relative "lib/tree"
 
-tree = Tree.new([1, 7, 4, 23, 8, 9, 4, 3, 5, 7, 9, 67, 6345, 324])
+tree = Tree.new((Array.new(15) { rand(1..100) }).sort)
 tree.pretty_print
-binding.irb
+puts tree.balanced?
+tree.insert 200
+tree.insert 432
+tree.pretty_print
+tree.rebalance
+tree.pretty_print
+tree.preorder { |n| p n.data }
+tree.inorder { |n| p n.data }
+tree.postorder { |n| p n.data }
